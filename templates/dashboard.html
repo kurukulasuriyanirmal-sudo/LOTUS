@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOTUS Dashboard</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+        }
+
+        h1 {
+            color: #1f2937;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,.15);
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        th {
+            background: #1f2937;
+            color: white;
+        }
+        .progress {
+            width: 100%;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #16a34a;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+        .todo {
+            color: gray;
+            font-weight: bold;
+        }
+
+        .progressing {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .done {
+            color: green;
+            font-weight: bold;
+        }
+
+        .blocked {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>LOTUS Command Center</h1>
+
+    <div class="box">
+
+        <h2>Nuova Task</h2>
+
+        <form action="create-task" method="post">
+
+              <input
+                    type="number"
+                    name="ID"
+                    placeholder="ID"
+                    required>
+
+                <input
+                    type="text"
+                    name="Attivita"
+                    placeholder="Attività"
+                    required>
+
+                <input
+                    type="text"
+                    name="Categoria"
+                    placeholder="Categoria"
+                    required>
+
+                <input
+                    type="text"
+                    name="Priorita"
+                    value="Alta">
+
+                <input
+                    type="text"
+                    name="Stato"
+                    value="Da fare">
+
+                <button type="submit">
+                    Inserisci
+                </button>
+
+            </form>
+
+    </div>
+
+    <div class="box">
+
+    <h2>Avanzamento Progetto</h2>
+
+    <div class="progress">
+
+        <div
+            class="progress-bar"
+            style="width: {{ completion }}%;">
+
+            {{ completion }}%
+
+        </div>
+
+    </div>
+
+</div>
+
+    <div class="box">
+
+        <h2>KPI</h2>
+
+        <p><strong>Task Totali:</strong> {{ total }}</p>
+        <p><strong>Completate:</strong> {{ completed }}</p>
+        <p><strong>Aperte:</strong> {{ pending }}</p>
+        <p><strong>Avanzamento:</strong> {{ completion }}%</p>
+
+    </div>
+
+    <div class="box">
+
+        <h2>Checklist</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Attività</th>
+                <th>Categoria</th>
+                <th>Priorità</th>
+                <th>Stato</th>
+                <th>Azioni</th>
+            </tr>
+                
+
+            {% for task in tasks %}
+
+            <tr>
+
+                <td>{{ task["ID"] }}</td>
+                <td>{{ task["Attivita"] }}</td>
+                <td>{{ task["Categoria"] }}</td>
+                <td>{{ task["Priorita"] }}</td>
+
+                <td>
+
+                    {% if task["Stato"] == "Completato" %}
+                        <span class="done">🟢 Completato</span>
+
+                    {% elif task["Stato"] == "In corso" %}
+                        <span class="progressing">🟡 In corso</span>
+
+                    {% elif task["Stato"] == "Bloccato" %}
+                        <span class="blocked">🔴 Bloccato</span>
+
+                    {% else %}
+                        <span class="todo">⚪ Da fare</span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    <form action="/delete-task/{{ task['ID']}}" method="get">
+
+                        <button type="submit">
+                            🗑 Elimina
+                        </button>
+                    </form>
+
+                    <form action="/change-status/{{ task['ID']}}/Completato" method="get">
+
+                        <button type="submit">
+                            ✅
+                        </button>
+
+                    </form>
+
+                    <form action="/change-status/{{ task['ID']}}/In%20corso" method="get">
+
+                        <button type="submit">
+                            🟡 
+                        </button>
+
+                    </form>
+                    
+                      <form action="/change-status/{{ task['ID']}}/Bloccato" method="get">
+
+                        <button type="submit">
+                            🔴 
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+           
+
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>
